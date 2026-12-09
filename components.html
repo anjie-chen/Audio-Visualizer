@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Team Hover: Components</title>
+  <title>LED Audio Visualizer: Components</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,18 +12,55 @@
 
 <h1>Components</h1>
 
-<h2>Potentiometer angle sensor</h2>
+<h2>Raspberry Pi Pico H</h2>
 
-<p>A potentiometer at the pivot measures the arm's angle. The Pico reads it on pin GP26 as a number from 0 to 65535. We recorded the reading with the arm at 0 and at 90 degrees, and convert between the two. To test it, we held the arm at -60, 0, and 60 degrees and checked the angle printed in Thonny.</p>
+<p>The Pico is the brain of the device. We installed MicroPython on it and write our code in Thonny. The Pico sits on a Pico Breadboard Kit, which labels every pin (GP15, GND, VBUS and so on) so wiring is easier to check. Our test: blink the Pico's onboard LED from Thonny.</p>
 
-<img src="media/pot-mount.jpg" alt="The stand clamped under a lab bench with the arm hanging free." width="300">
-<img src="media/pot-wire-signal.jpg" alt="A jumper from the potentiometer's center pin to GP26." width="300">
+<!-- TODO: add a screenshot of Thonny connected to the Pico, and a short clip of the onboard LED blinking. -->
+<!-- <video src="media/pico-blink.mp4" controls width="560"></video> -->
 
-<h2>Transistor switch</h2>
+<h2>NeoPixel LED strip</h2>
 
-<p>The motor needs more current than a Pico pin can supply, so a transistor switches it on and off for the Pico. We tested the transistor on an LED first: the LED blinks once a second, driven only through the transistor.</p>
+<p>The strip is the visualization. Each LED holds its own color, and the Pico sets them with a single data wire. At the input end, a thick red wire carries 5 V, a thick black wire is ground, and a white wire is data (the pads on the strip are labeled 5V, Din and GND). The data wire goes through a 330 Ω resistor to GP15. Our test program turns the strip red, green, blue, then off.</p>
 
-<img src="media/transistor-step3-led.jpg" alt="The transistor test circuit, with the LED between the emitter and the negative rail." width="400">
+<p>Lesson learned: the first time we powered the strip, the two alligator clips on the power wires touched and shorted 5 V to ground, and the Pico's VBUS connection got hot. The fix: tape the clips and check for shorts before plugging in. <!-- TODO: say how you powered the strip in the end (shorter strip on USB, or a separate 5 V supply). --></p>
+
+<img src="media/strip-input-end.jpg" alt="The input end of the LED strip, showing the 5V, Din and GND pads and the red, black and white wires." width="400">
+<!-- TODO: add a clip of the red, green, blue test. -->
+<!-- <video src="media/led-test.mp4" controls width="560"></video> -->
+
+<h2>I2S MEMS microphone (ICS-43434)</h2>
+
+<p>The microphone sends sound to the Pico as digital samples over I2S, so there's no analog noise to deal with. It connects with six wires: 3V to 3V3, GND to GND, BCLK to GP16, LRCL to GP17, DOUT to GP18, and SEL to GND. The Pico reads 256 samples at a time (16 milliseconds of sound) and computes the loudness. Our test: print the loudness in Thonny's plotter while someone talks and then goes quiet.</p>
+
+<!-- TODO: add a screen recording of the Thonny plotter jumping when someone talks. -->
+<!-- <video src="media/mic-plotter.mp4" controls width="560"></video> -->
+
+<h2>STEMMA speaker</h2>
+
+<p>The speaker board has a small amplifier and a volume knob. Its connector has three pins, labeled GND, 3-5VDC and Signal. <!-- TODO: describe what you used it for: playing laptop music out of the device, or a startup chime from the Pico on GP14. --></p>
+
+<img src="media/speaker-and-mic.jpg" alt="The STEMMA speaker board with its oval speaker, next to the bag for the ICS-43434 microphone." width="400">
+<!-- TODO: add a clip of the speaker playing. -->
+
+<h2>The code</h2>
+
+<p>All of the device code is Python (MicroPython) running on the Pico: <a href="code/main.py">main.py</a>, plus the test programs <a href="code/test_leds.py">test_leds.py</a> and <a href="code/test_mic.py">test_mic.py</a>. About 60 times a second, <code>main.py</code> does three things:</p>
+
+<ol>
+  <li><b>Listen.</b> It reads 16 ms of sound and measures the loudness. It estimates the pitch by counting how often the sound wave crosses zero, since a high sound crosses more often.</li>
+  <li><b>Pick a target.</b> Loudness becomes the target brightness, and pitch becomes the target color, from red for low sounds to purple for high ones.</li>
+  <li><b>Glide toward it.</b> Each pass, the light moves part of the way to the target: <code>value += (target - value) * speed</code>. This one line is what makes the colors fade smoothly. Brightness rises quickly and falls slowly, which looks natural with speech and with beats.</li>
+</ol>
+
+<p>The smoothing step from main.py:</p>
+
+<pre><code>speed = ATTACK if target_bright &gt; bright else DECAY
+bright += (target_bright - bright) * speed
+hue += (target_hue - hue) * HUE_SPEED</code></pre>
+
+<!-- TODO: check the rubric and the AI-assisted coding lecture for a required AI-use statement, and edit this line to match. -->
+<p><i>Credits: our code and this website were drafted with help from Claude (an AI model). We tested, tuned and checked them ourselves.</i></p>
 
 </body>
 </html>

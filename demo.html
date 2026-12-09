@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Team Hover: Final demo</title>
+  <title>LED Audio Visualizer: Final demo</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,11 +12,18 @@
 
 <h1>Final demo</h1>
 
-<p>When the program starts, the Pico reads the arm's angle about 20 times a second and sets the fan's power in proportion to how far the arm is from 45 degrees. Success looks like the arm rising on its own and staying near 45 degrees with nobody touching it.</p>
+<p>When the device is plugged into a laptop, it starts listening right away. Talking makes the strip brighten, and the color follows the pitch of your voice: a low voice glows red and orange, and a high voice moves toward blue and purple. When the room goes quiet, the strip fades to a soft glow in the last color instead of switching off. Music works the same way: bass-heavy parts glow warm and bright parts glow cool, and the beat pulses the brightness.</p>
 
-<!-- To add a video, upload the .mp4 to the media folder and put its name in src.
-     Or upload it to YouTube as Unlisted, click Share, then Embed, and paste that code here instead. -->
+<p>Success looks like the strip changing smoothly and clearly in step with the sound, with no flicker, when nobody is touching anything.</p>
+
+<!-- TODO: add the final demo video: someone talking low then high, then music playing.
+     Upload the .mp4 to the media folder (under 25 MB), or upload it to YouTube as Unlisted and paste the embed code here. -->
 <video src="media/final-demo.mp4" controls width="560"></video>
+
+<h2>Laptop mode</h2>
+
+<!-- TODO: keep this section if laptop mode works. If you didn't finish it, say what you tried and how far you got. -->
+<p>Our website can also send music straight to the device. On the <a href="visualizer.html">music page</a>, you pick a song and click Connect. The browser analyzes the song as it plays and sends a color and brightness to the Pico over the USB cable about 30 times a second, using Web Serial. The strip then follows the song exactly and ignores room noise. This page works in Chrome or Edge.</p>
 
 </body>
 </html>
