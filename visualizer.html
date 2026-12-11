@@ -8,70 +8,22 @@
 </head>
 <body>
 
-<p><a href="index.html">Overview</a> | <a href="components.html">Components</a> | <a href="demo.html">Final demo</a></p>
+<p><a href="index.html">Overview</a> | <a href="components.html">Components</a> | <a href="demo.html">Final demo</a> | <a href="holidays.html" class="star" title="Happy Holidays">&#11088;</a></p>
 
 <h1>Play music to the visualizer</h1>
 
-<p>Works in Chrome or Edge. Close Thonny first, since only one program can use the Pico's USB port at a time. Then plug in the device, click Connect, choose the Pico's port, and pick a song from your computer.</p>
+<p>Plug the audio cable from the device's speaker into the laptop's headphone jack, pick a song from your computer, and press play. The song comes out of the device's speaker, the microphone next to it hears it, and the LEDs react.</p>
 
-<p><button id="connect">1. Connect to Pico</button> <span id="status">Not connected</span></p>
-<p>2. Pick a song: <input type="file" id="song" accept="audio/*"></p>
+<p>Pick a song: <input type="file" id="song" accept="audio/*"></p>
 <audio id="player" controls></audio>
-<div id="swatch" style="width:120px;height:120px;border-radius:12px;background:#222;margin-top:12px"></div>
 
 <script>
-let writer = null, busy = false;
-const player = document.getElementById("player");
-const status = document.getElementById("status");
-
-if (!("serial" in navigator)) {
-  status.textContent = "This browser can't talk to the Pico. Open this page in Chrome or Edge.";
-}
-
-// 1. Connect: the browser shows a list of serial ports; pick the Pico
-document.getElementById("connect").onclick = async () => {
-  try {
-    const port = await navigator.serial.requestPort();
-    await port.open({ baudRate: 115200 });
-    writer = port.writable.getWriter();
-    status.textContent = "Connected";
-  } catch (err) {
-    status.textContent = "Couldn't connect. Is Thonny closed? (" + err.message + ")";
-  }
-};
-
-// 2. Pick a song from your computer
-document.getElementById("song").onchange = (e) => {
+// play the chosen file through the laptop's audio output (the headphone jack)
+document.getElementById("song").onchange = function (e) {
+  var player = document.getElementById("player");
   player.src = URL.createObjectURL(e.target.files[0]);
   player.play();
 };
-
-// 3. Route the song through an analyser, then to the speakers
-const ctx = new AudioContext();
-const analyser = ctx.createAnalyser();
-analyser.fftSize = 1024;
-ctx.createMediaElementSource(player).connect(analyser);
-analyser.connect(ctx.destination);
-player.onplay = () => ctx.resume();
-const bins = new Uint8Array(analyser.frequencyBinCount);
-
-// 4. About 30 times a second: measure the sound and send "hue,bright" to the Pico
-setInterval(async () => {
-  analyser.getByteFrequencyData(bins);
-  let sum = 0, weighted = 0;
-  for (let i = 0; i < bins.length; i++) { sum += bins[i]; weighted += i * bins[i]; }
-  const bright = Math.min(255, Math.round((sum / bins.length) * 2.5));  // energy
-  const centroid = sum ? weighted / sum : 0;   // bass-heavy = low, treble-heavy = high
-  const hue = Math.round(Math.min(1, centroid / 120) * 0.75 * 255);
-  document.getElementById("swatch").style.background =
-    `hsl(${(hue / 255) * 360}, 100%, ${(bright / 255) * 50}%)`;   // on-screen preview
-  if (writer && !busy) {
-    busy = true;
-    try { await writer.write(new TextEncoder().encode(`${hue},${bright}\n`)); }
-    catch (err) { status.textContent = "Lost connection to the Pico"; writer = null; }
-    busy = false;
-  }
-}, 33);
 </script>
 
 </body>

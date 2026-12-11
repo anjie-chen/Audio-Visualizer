@@ -8,7 +8,7 @@
 </head>
 <body>
 
-<p><a href="index.html">Overview</a> | <a href="components.html">Components</a> | <a href="demo.html">Final demo</a></p>
+<p><a href="index.html">Overview</a> | <a href="components.html">Components</a> | <a href="demo.html">Final demo</a> | <a href="holidays.html" class="star" title="Happy Holidays">&#11088;</a></p>
 
 <h1>Components</h1>
 
@@ -17,28 +17,26 @@
 <p>The Pico is the brain of the device. We installed MicroPython on it and write our code in Thonny. The Pico sits on a Pico Breadboard Kit, which labels every pin (GP15, GND, VBUS and so on) so wiring is easier to check. Our test: blink the Pico's onboard LED from Thonny.</p>
 
 <!-- TODO: add a screenshot of Thonny connected to the Pico, and a short clip of the onboard LED blinking. -->
-<!-- <video src="media/pico-blink.mp4" controls width="560"></video> -->
+<!-- <video src="media/pico-blink.mp4" poster="media/pico-blink-poster.jpg" controls width="560"></video> -->
 
 <h2>NeoPixel LED strip</h2>
 
 <p>The strip is the visualization. Each LED holds its own color, and the Pico sets them with a single data wire. At the input end, a thick red wire carries 5 V, a thick black wire is ground, and a white wire is data (the pads on the strip are labeled 5V, Din and GND). The data wire goes through a 330 Ω resistor to GP15. Our test program turns the strip red, green, blue, then off.</p>
 
-<p>Lesson learned: the first time we powered the strip, the two alligator clips on the power wires touched and shorted 5 V to ground, and the Pico's VBUS connection got hot. The fix: tape the clips and check for shorts before plugging in. <!-- TODO: say how you powered the strip in the end (shorter strip on USB, or a separate 5 V supply). --></p>
+<p>Lesson learned: the first time we powered the strip, the two alligator clips on the power wires touched and shorted 5 V to ground, and the Pico's VBUS connection got hot. The fix: tape the clips and check for shorts before plugging in. In the final build, the strip gets its power from a Korad bench power supply set to 5 V with a 2 A current limit, and only its ground wire is shared with the Pico.</p>
 
 <img src="media/strip-input-end.jpg" alt="The input end of the LED strip, showing the 5V, Din and GND pads and the red, black and white wires." width="400">
-<!-- TODO: add a clip of the red, green, blue test. -->
-<!-- <video src="media/led-test.mp4" controls width="560"></video> -->
+<video src="media/led-test.mp4" poster="media/led-test-poster.jpg" controls width="560"></video>
 
 <h2>I2S MEMS microphone (ICS-43434)</h2>
 
 <p>The microphone sends sound to the Pico as digital samples over I2S, so there's no analog noise to deal with. It connects with six wires: 3V to 3V3, GND to GND, BCLK to GP16, LRCL to GP17, DOUT to GP18, and SEL to GND. The Pico reads 256 samples at a time (16 milliseconds of sound) and computes the loudness. Our test: print the loudness in Thonny's plotter while someone talks and then goes quiet.</p>
 
-<!-- TODO: add a screen recording of the Thonny plotter jumping when someone talks. -->
-<!-- <video src="media/mic-plotter.mp4" controls width="560"></video> -->
+<video src="media/mic-plotter.mp4" poster="media/mic-plotter-poster.jpg" controls width="560"></video>
 
 <h2>STEMMA speaker</h2>
 
-<p>The speaker board has a small amplifier and a volume knob. Its connector has three pins, labeled GND, 3-5VDC and Signal. <!-- TODO: describe what you used it for: playing laptop music out of the device, or a startup chime from the Pico on GP14. --></p>
+<p>The speaker board has a small amplifier and a volume knob. Its connector has three pins, labeled GND, 3-5VDC and Signal. Power (3-5VDC) comes from the Pico's VBUS pin. The music comes from the laptop's headphone jack: we cut an old earbud cable, connected its colored wire to Signal and its copper wire to GND, and taped both joints. When our music page plays a song, it comes out of this speaker, and the microphone next to it picks it up.</p>
 
 <img src="media/speaker-and-mic.jpg" alt="The STEMMA speaker board with its oval speaker, next to the bag for the ICS-43434 microphone." width="400">
 <!-- TODO: add a clip of the speaker playing. -->
